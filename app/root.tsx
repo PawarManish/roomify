@@ -6,6 +6,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { AuthContext } from "./AuthContext";
 
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -15,7 +16,6 @@ import {
   signIn as putersSignIn,
   signOut as puterSignOut,
 } from "../lib/puter.action";
-import { sign } from "crypto";
 import Navbar from "components/Navbar";
 
 export const links: Route.LinksFunction = () => [
@@ -86,14 +86,17 @@ export default function App() {
   };
   return (
     <main className="min-h-screen bg-background text-foreground relative z-10">
-      <Outlet
-        context={{
+      <AuthContext.Provider
+        value={{
           ...authState,
           refreshAuth,
           signIn,
           signOut,
         }}
-      />
+      >
+        <Navbar />
+        <Outlet />
+      </AuthContext.Provider>
     </main>
   );
 }

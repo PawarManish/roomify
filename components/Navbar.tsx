@@ -1,9 +1,9 @@
 import React from "react";
 import Button from "./ui/button";
-import { useOutletContext } from "react-router-dom";
+import { useAuth } from "../app/AuthContext";
+
 const Navbar = () => {
-  const { isSignedIn, userName, signIn, signOut } =
-    useOutletContext<AuthContext>();
+  const { isSignedIn, userName, signIn, signOut } = useAuth();
 
   const handleAuthClick = async () => {
     if (isSignedIn) {
