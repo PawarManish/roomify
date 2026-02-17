@@ -1,7 +1,7 @@
 import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost" | "success";
+  variant?: "primary" | "secondary" | "ghost" | "success" | "outline";
   size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
   className?: string;
