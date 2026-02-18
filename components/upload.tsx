@@ -1,5 +1,5 @@
 import { CheckCircle2, ImageIcon, UploadIcon } from "lucide-react";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "~/AuthContext";
 import {
   PROGRESS_INTERVAL_MS,
@@ -16,8 +16,21 @@ const Upload: React.FC<UploadProps> = ({ onComplete }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<number | NodeJS.Timeout | null>(null);
 
   const { isSignedIn } = useAuth();
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   const processFile = (file: File) => {
     if (!isSignedIn) return;
@@ -30,9 +43,12 @@ const Upload: React.FC<UploadProps> = ({ onComplete }) => {
     reader.onload = (event) => {
       const base64String = event.target?.result as string;
 
-      // Clear any existing interval
+      // Clear any existing interval and timeout
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+      }
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
       }
 
       // Start progress increment interval
@@ -46,7 +62,7 @@ const Upload: React.FC<UploadProps> = ({ onComplete }) => {
             }
 
             // Call onComplete after redirect delay
-            setTimeout(() => {
+            timeoutRef.current = setTimeout(() => {
               if (onComplete) {
                 onComplete(base64String);
               }
